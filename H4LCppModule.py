@@ -19,6 +19,7 @@ from corrections_config import (
 )
 from LepIDsf_run3.Ele_HZZid_SF import HZZElectronIDSF
 from LepIDsf_run3.Mu_LowptMVA_SF import HZZMuonLowPtMVASF
+from btag_shape_run3 import configure as configure_btag_shape
 ROOT.PyConfig.IgnoreCommandLineOptions = True
 
 
@@ -67,6 +68,15 @@ class HZZAnalysisCppProducer(Module):
             self.selectionConfig = yaml.full_load(ymlfile)
         self.worker = self._make_worker()
         self.views = VIEWS if self.isMC and doSystematics and self.year >= 2022 else VIEWS[:1]
+        # Run 3 b-tagging shape scale factors
+        self.btagShapeSF = configure_btag_shape(
+            year=year,
+            tag=dataTag,
+            nano=nanoVersion,
+            mc=isMC,
+            mode=analysisMode,
+            views=self.views
+        )
         self.variationWorker = self._make_worker() if len(self.views) > 1 else None
         self._branchTree = None
         self._inputBranches = None
@@ -168,6 +178,9 @@ class HZZAnalysisCppProducer(Module):
 
         for field, kind in FIELDS.items():
             self.out.branch("Sel_" + field, kind, lenVar="nSel")
+        # Run 3 b-tagging shape SF branches
+        if self.btagShapeSF is not None:
+            self.btagShapeSF.book(self.out)
         self.out.branch("Sel_goodJetIdx", "I", lenVar="nSelGoodJet")
         self.out.branch("mass4l", "F")
         self.out.branch("GENmass4l", "F")
@@ -1443,6 +1456,15 @@ class HZZAnalysisCppProducer(Module):
             sr, cr = self._select(event, self.variationWorker, view, self.worker, met)
             results.append(snapshot(self.variationWorker, sr, cr, self.analysisMode))
         keepIt = fill_results(self.out, results) or keepIt
+
+        # Run 3 event-level b-tagging shape SF
+        if keepIt and self.btagShapeSF is not None:
+            self.btagShapeSF.fill(
+                self.out,
+                jets,
+                results,
+                shifted_value
+            )
 
         return keepIt
 
