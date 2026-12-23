@@ -7,6 +7,7 @@
 
 
 class H4LTools {
+    friend class MLPEngine; // read-only access to the selected view, no Torch headers in ACLiC
     public:
       H4LTools(bool isMC_);
       float elePtcut, MuPtcut, eleEtacut, MuEtacut, elesip3dCut, Musip3dCut,Zmass,MZ1cut,MZcutup,MZcutdown,MZZcut,HiggscutUp,HiggscutDown;

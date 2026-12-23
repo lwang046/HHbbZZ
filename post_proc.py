@@ -24,6 +24,7 @@ def parse_arguments():
     parser.add_argument("-i", "--inputFile", default="", type=str, help="Input file name")
     parser.add_argument("-n", "--entriesToRun", default=100, type=int,help="Set to 0 if need to run over all entries else put number of entries to run")
     parser.add_argument("-d", "--DownloadFileToLocalThenRun", default=True, type=bool,help="Download file to local then run")
+    parser.add_argument("--mlp", action="store_true", help="Score Run 3 4l/4l2j selection views with packaged MLP")
     parser.add_argument("--NOsyst", default=False, action="store_true", help="Do not run systematics")
     parser.add_argument("--overwritePt", default=True, type=bool,help="overwrite muon pt from muon scale and res corrections")
     parser.add_argument("--mode", default="4l2j", choices=["4l", "2l2j", "4l2j"],help="Analysis mode: 4l, 2l2j, or 4l2j")
@@ -189,7 +190,8 @@ def main():
             year, cfgFile, isMC, isFSR,
             analysisMode, nanoVersion,
             doSystematics=not args.NOsyst,
-            dataTag=data_tag
+            dataTag=data_tag,
+            doMLP=args.mlp
         )
     )
     

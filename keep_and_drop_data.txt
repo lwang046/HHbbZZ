@@ -114,3 +114,7 @@ keep FsrPhoton_muonIdx
 keep nSel
 keep nSelGoodJet
 keep Sel_*
+# Optional Run 3 MLP score, fold, and MELA discriminant (--mlp).
+keep D_bkg_kin
+keep MLP_fold
+keep MLP_score
