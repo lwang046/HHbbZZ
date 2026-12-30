@@ -1,0 +1,37 @@
+{
+  "repository": "CJLST/ZZAnalysis",
+  "branch": "Run3",
+  "revision": "e7b0561b4a1077893d2cbb55e3413e0229a271d5",
+  "files": [
+    {
+      "file": "Discriminants.cc",
+      "url": "https://raw.githubusercontent.com/CJLST/ZZAnalysis/e7b0561b4a1077893d2cbb55e3413e0229a271d5/AnalysisStep/src/Discriminants.cc",
+      "sha256": "95ba70154e869aca327ac25bad166e8fda394dae81cbfa5dfe8d4b5d5f9cbe67",
+      "bytes": 9743
+    },
+    {
+      "file": "cConstants.cc",
+      "url": "https://raw.githubusercontent.com/CJLST/ZZAnalysis/e7b0561b4a1077893d2cbb55e3413e0229a271d5/AnalysisStep/src/cConstants.cc",
+      "sha256": "9814091b36f9c9b66dd9698542cc18ffaa5c5d5427aef63fbb5020040e031827",
+      "bytes": 6027
+    },
+    {
+      "file": "SmoothKDConstant_m4l_Dbkgkin_4e13TeV.root",
+      "url": "https://raw.githubusercontent.com/CJLST/ZZAnalysis/e7b0561b4a1077893d2cbb55e3413e0229a271d5/AnalysisStep/data/cconstants/SmoothKDConstant_m4l_Dbkgkin_4e13TeV.root",
+      "sha256": "7f6cf6f8da779ae0d51cf54ebb3d45781e6523a8b01b74f6c264705201bb54e6",
+      "bytes": 17587
+    },
+    {
+      "file": "SmoothKDConstant_m4l_Dbkgkin_4mu13TeV.root",
+      "url": "https://raw.githubusercontent.com/CJLST/ZZAnalysis/e7b0561b4a1077893d2cbb55e3413e0229a271d5/AnalysisStep/data/cconstants/SmoothKDConstant_m4l_Dbkgkin_4mu13TeV.root",
+      "sha256": "3722424dd8736b5ec0cf06e6913006b2fe802d4d0fa303f0755cb329d1b7d613",
+      "bytes": 17785
+    },
+    {
+      "file": "SmoothKDConstant_m4l_Dbkgkin_2e2mu13TeV.root",
+      "url": "https://raw.githubusercontent.com/CJLST/ZZAnalysis/e7b0561b4a1077893d2cbb55e3413e0229a271d5/AnalysisStep/data/cconstants/SmoothKDConstant_m4l_Dbkgkin_2e2mu13TeV.root",
+      "sha256": "cd891afe4a8e7b79b750ef111e5d4885e12b920d30224a55a7546a5148f5c720",
+      "bytes": 17035
+    }
+  ]
+}

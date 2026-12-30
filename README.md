@@ -50,6 +50,7 @@ scramv1 b -j 8
    git clone --branch HHbbZZ_Analysis_Run3 https://github.com/lwang046/HHbbZZ.git PhysicsTools/NanoAODTools/python/postprocessing/analysis/nanoAOD_skim
    cd PhysicsTools/NanoAODTools/python/postprocessing/analysis/nanoAOD_skim
    cd -
+   ln -sfn NanoAODTools/python/postprocessing/analysis/nanoAOD_skim/MLP PhysicsTools/MLPInference
    cmsenv
    scram b -j12
    ```
@@ -78,6 +79,9 @@ scramv1 b -j 8
    python post_proc.py -i <dataset>
    ```
 
+   To save the MLP score and MELA discriminant in Run 3 `4l` or `4l2j` skims,
+   add `--mlp` to the command above. See [MLP inputs and output branches](docs/MLP.md).
+
 6. batch job submission.
    1. Step: 5 (a): Condor-job submission (recommended)
       1. In the file [condor_setup_lxplus.py](condor_setup_lxplus.py), specify the correct input text file (present inside directory [input_data_Files](input_data_Files)) from which you need to take input NanoAOD DAS names. Also, updated the output EOS path. Then do the following:
@@ -90,6 +94,8 @@ scramv1 b -j 8
          voms-proxy-init -voms cms --valid 168:00
          condor_submit <Files-created-from-above-command>.jdl
          ```
+
+      For MLP, run step 5 once with `--mlp` before packaging, then pass `--mlp` to `condor_setup_lxplus.py`.
 
    1. Step: 5(b): Crab-job submission (Not tested recently)
       ```bash

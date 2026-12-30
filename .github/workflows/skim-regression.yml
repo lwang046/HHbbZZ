@@ -58,6 +58,16 @@ jobs:
           fi
           exit "$code"
 
+      - name: Check MLP output
+        if: always() && steps.skim.outcome == 'success'
+        run: |
+          if [ ! -x "$RUNNER_TEMP/venv/bin/python" ]; then
+            python3 -m venv "$RUNNER_TEMP/venv"
+            "$RUNNER_TEMP/venv/bin/pip" install -q uproot awkward numpy matplotlib
+          fi
+          "$RUNNER_TEMP/venv/bin/python" ci/check_mlp.py \
+            skim/pr/GluGlutoHHto2B2Zto4L_Summer22EE_NanoAODv12.root skim/mlp.root
+
       # Overlay histograms (jets, leptons, b-tag scores, masses); PNG/PDF go to the artifact.
       # Runs even if the comparison crashed, but only on complete skims, and sets up its
       # own venv in case the comparison step did not get that far.

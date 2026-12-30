@@ -159,3 +159,5 @@ br.sm2
 *maincc
 *linkdef.h
 JHUGenMELA/
+!CoupleConstantsForMELA/SmoothKDConstant_m4l_Dbkgkin_*.root
+!data/MLP/aliases.txt

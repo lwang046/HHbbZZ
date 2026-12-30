@@ -21,5 +21,6 @@ cd $CMSSW_BASE/src
 git clone --branch HHbbZZ_Analysis_Run3 https://github.com/lwang046/HHbbZZ.git PhysicsTools/NanoAODTools/python/postprocessing/analysis/nanoAOD_skim
 cd PhysicsTools/NanoAODTools/python/postprocessing/analysis/nanoAOD_skim
 cd -
+ln -sfn NanoAODTools/python/postprocessing/analysis/nanoAOD_skim/MLP PhysicsTools/MLPInference
 cmsenv
 scram b -j12

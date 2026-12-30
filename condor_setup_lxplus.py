@@ -18,6 +18,8 @@ def main(args):
     use_custom_eos_cmd = args.use_custom_eos_cmd
     InputFileFromWhereReadDASNames = args.input_file
     analysisMode = args.mode
+    if args.mlp and analysisMode == "2l2j":
+        raise ValueError("--mlp requires --mode 4l or 4l2j")
     EOS_Output_path = args.eos_output_path
     if EOS_Output_path == "":
         # Get the username and its initial and set the path as /eos/user/<UserInitials>/<UserName>/nanoAOD_ntuples
@@ -44,6 +46,9 @@ def main(args):
     # Get CMSSW directory path and name
     cmsswDirPath = os.environ['CMSSW_BASE']
     CMSSWRel = cmsswDirPath.split("/")[-1]
+    if args.mlp:
+        from MLPInference import check_mlp_files
+        check_mlp_files(CMSSWRel + ".tgz", DontCreateTarFile)
 
     # Create directories for storing log files and output files at EOS.
     import fileshelper
@@ -60,7 +65,7 @@ def main(args):
     os.system('cp ' + CMSSWRel+".tgz" + ' '+storeDir+'/' + CMSSWRel+".tgz")
 
     post_proc_to_run = "post_proc.py"
-    command = "python3 "+post_proc_to_run
+    command = "python3 " + post_proc_to_run + (" --mlp" if args.mlp else "")
 
     Transfer_Input_Files = ("keep_and_drop.txt")     # FIXME: Generalise this.
     # Transfer_Input_Files = ("Cert_271036-284044_13TeV_PromptReco_Collisions16_JSON.txt, " +
@@ -164,7 +169,7 @@ def main(args):
     outScript.write("\n"+'cat post_proc.py');
     outScript.write("\n"+'echo "..."');
     outScript.write("\n"+'echo "========================================="');
-    outScript.write("\n"+command + " --entriesToRun 0 --inputFile ${1} --mode " + analysisMode);
+    outScript.write("\n"+command + " --entriesToRun 0 --inputFile ${1} --mode " + analysisMode + (" || exit $?" if args.mlp else ""));
     outScript.write("\n"+'echo "====> List root files : " ');
     outScript.write("\n"+'ls *.root');
     outScript.write("\n"+'echo "====> copying *.root file to stores area..." ');
@@ -225,6 +230,7 @@ if __name__ == "__main__":
 
     parser.add_argument("--post_proc", default="post_proc.py", help="Post process script to run.")
     parser.add_argument("--transfer_input_files", default="keep_and_drop.txt", help="Files to be transferred as input.")
+    parser.add_argument("--mlp", action="store_true", help="Enable packaged MLP inference")
     parser.add_argument("--mode", default="4l2j", choices=["4l", "2l2j", "4l2j"],
                         help="Analysis mode passed to post_proc.py")
     

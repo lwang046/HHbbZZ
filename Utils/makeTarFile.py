@@ -15,6 +15,10 @@ def filter_function(tarinfo):
     Returns:
         bool -- True if the file should be included, False otherwise.
     """
+    # MELA recreates these links in the job directory. Their absolute targets
+    # point to the CMSSW area where the interactive skim ran.
+    if tarinfo.issym() and os.path.isabs(tarinfo.linkname) and "/JHUGenMELA/MELA/data/" in tarinfo.linkname:
+        return None
     if os.path.splitext(tarinfo.name)[1] in EXCLUDE_FILES:
         return None
     else:

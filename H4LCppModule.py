@@ -24,29 +24,44 @@ ROOT.PyConfig.IgnoreCommandLineOptions = True
 
 
 class HZZAnalysisCppProducer(Module):
-    def __init__(self, year, cfgFile, isMC, isFSR, analysisMode, nanoVersion, doSystematics=True, dataTag=None):
+    def __init__(self, year, cfgFile, isMC, isFSR, analysisMode, nanoVersion, doSystematics=True, dataTag=None, doMLP=False):
         base = "$CMSSW_BASE/src/PhysicsTools/NanoAODTools/python/postprocessing/analysis/nanoAOD_skim"
 
-        if "/GenAnalysis_cc.so" not in ROOT.gSystem.GetLibraries():
-            print("Load GenAnalysis C++ module")
-            base = "$CMSSW_BASE/src/PhysicsTools/NanoAODTools/python/postprocessing/analysis/nanoAOD_skim"
-            if base:
-                ROOT.gROOT.ProcessLine(".L %s/src/GenAnalysis.cc+O" % base)
-            else:
-                base = "$CMSSW_BASE//src/PhysicsTools/NanoAODTools"
-                ROOT.gSystem.Load("libPhysicsToolsNanoAODTools.so")
-                ROOT.gROOT.ProcessLine(".L %s/interface/GenAnalysis.h" % base)
+        if doMLP:
+            if analysisMode not in ("4l", "4l2j") or not isFSR:
+                raise ValueError("MLP requires 4l or 4l2j with FSR")
+            from MLPInference import MLPInference, load_skim_libraries
+            if "_CONDOR_SCRATCH_DIR" in os.environ:
+                load_skim_libraries()
 
-        if "/H4LTools_cc.so" not in ROOT.gSystem.GetLibraries():
-            print("Load H4LTools C++ module")
-            base = "$CMSSW_BASE/src/PhysicsTools/NanoAODTools/python/postprocessing/analysis/nanoAOD_skim"
-            if base:
-                ROOT.gROOT.ProcessLine(".L %s/src/H4LTools.cc+O" % base)
-            else:
-                base = "$CMSSW_BASE//src/PhysicsTools/NanoAODTools"
-                ROOT.gSystem.Load("libPhysicsToolsNanoAODTools.so")
-                ROOT.gROOT.ProcessLine(".L %s/interface/H4LTools.h" % base)
+        # Keep ACLiC from linking unused libraries by their local CMSSW paths.
+        link = ROOT.gSystem.GetMakeSharedLib()
+        try:
+            ROOT.gSystem.SetMakeSharedLib(link.replace("$LinkedLibs", "-Wl,--as-needed $LinkedLibs"))
 
+            if "/GenAnalysis_cc.so" not in ROOT.gSystem.GetLibraries():
+                print("Load GenAnalysis C++ module")
+                base = "$CMSSW_BASE/src/PhysicsTools/NanoAODTools/python/postprocessing/analysis/nanoAOD_skim"
+                if base:
+                    ROOT.gROOT.ProcessLine(".L %s/src/GenAnalysis.cc+O" % base)
+                else:
+                    base = "$CMSSW_BASE//src/PhysicsTools/NanoAODTools"
+                    ROOT.gSystem.Load("libPhysicsToolsNanoAODTools.so")
+                    ROOT.gROOT.ProcessLine(".L %s/interface/GenAnalysis.h" % base)
+
+            if "/H4LTools_cc.so" not in ROOT.gSystem.GetLibraries():
+                print("Load H4LTools C++ module")
+                base = "$CMSSW_BASE/src/PhysicsTools/NanoAODTools/python/postprocessing/analysis/nanoAOD_skim"
+                if base:
+                    ROOT.gROOT.ProcessLine(".L %s/src/H4LTools.cc+O" % base)
+                else:
+                    base = "$CMSSW_BASE//src/PhysicsTools/NanoAODTools"
+                    ROOT.gSystem.Load("libPhysicsToolsNanoAODTools.so")
+                    ROOT.gROOT.ProcessLine(".L %s/interface/H4LTools.h" % base)
+        finally:
+            ROOT.gSystem.SetMakeSharedLib(link)
+
+        self.mlp = MLPInference(year, dataTag) if doMLP else None
         self.year = year
         self.isMC = isMC
         self.analysisMode = analysisMode
@@ -119,6 +134,8 @@ class HZZAnalysisCppProducer(Module):
         pass
 
     def endJob(self):
+        if self.mlp:
+            self.mlp.close()
         print(("AnalysisMode: " + str(self.analysisMode)))
         print(("PassTrig: " + str(self.passtrigEvts) + " Events"))
         print(("Pass4eCut: " + str(self.worker.cut4e) + " Events"))
@@ -182,6 +199,8 @@ class HZZAnalysisCppProducer(Module):
         if self.btagShapeSF is not None:
             self.btagShapeSF.book(self.out)
         self.out.branch("Sel_goodJetIdx", "I", lenVar="nSelGoodJet")
+        if self.mlp:
+            self.mlp.book(self.out)
         self.out.branch("mass4l", "F")
         self.out.branch("GENmass4l", "F")
         self.out.branch("mass4e", "F")
@@ -372,6 +391,8 @@ class HZZAnalysisCppProducer(Module):
             metadata.Fill()
         metadata.Write()
         metadata.SetDirectory(0)
+        if self.mlp:
+            self.mlp.metadata()
 
     def initReaders(self, tree):
         self._ttreereaderversion = tree._ttreereaderversion
@@ -1452,9 +1473,16 @@ class HZZAnalysisCppProducer(Module):
         results = [snapshot(self.worker, foundZZCandidate, foundZXCRCandidate, self.analysisMode)]
         met = (float(event.PuppiMET_pt) if "PuppiMET_pt" in branches else
                float(event.MET_pt) if "MET_pt" in branches else float("nan"))
+        if self.mlp:
+            self.mlp.begin_event(event)
+            self.mlp.add_view(event, self.worker, results[0])
         for view in self.views[1:]:
             sr, cr = self._select(event, self.variationWorker, view, self.worker, met)
             results.append(snapshot(self.variationWorker, sr, cr, self.analysisMode))
+            if self.mlp:
+                self.mlp.add_view(event, self.variationWorker, results[-1])
+        if self.mlp:
+            self.mlp.fill_branches(self.out)
         keepIt = fill_results(self.out, results) or keepIt
 
         # Run 3 event-level b-tagging shape SF

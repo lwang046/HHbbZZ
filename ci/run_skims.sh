@@ -59,6 +59,9 @@ for side in base pr; do
   # Step 3: this repository (base or PR version), then build
   mkdir -p "$PKG"
   cp -r "/src/$side/." "$PKG/"
+  if [ -d "$PKG/MLP" ]; then
+    ln -sfn NanoAODTools/python/postprocessing/analysis/nanoAOD_skim/MLP PhysicsTools/MLPInference
+  fi
   scram b -j "$(nproc)"
   eval "$(scram runtime -sh)"
 
@@ -77,4 +80,13 @@ for side in base pr; do
     mv skimmed_nano.root "/out/$side/$(basename "$f")"
     rm -f ./*_Skim.root
   done
+
+  # Check the optional MLP path separately so the base/PR comparison stays unchanged.
+  if [ "$side" = pr ]; then
+    python3 -B -m unittest discover -s tests -p 'test_mlp*.py'
+    signal=/inputs/GluGlutoHHto2B2Zto4L_Summer22EE_NanoAODv12.root
+    python3 post_proc.py -i "$signal" -n 0 --mode 4l2j --mlp
+    mv skimmed_nano.root /out/mlp.root
+    rm -f ./*_Skim.root
+  fi
 done
